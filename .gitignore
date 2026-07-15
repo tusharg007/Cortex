@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment files and credentials
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+backend/services/auth/serviceAccount.json
+*.pem
+*.key
+*.p12
+
+# Build and runtime output
+dist/
+**/dist/
+build/
+**/build/
+coverage/
+uploads/
+**/uploads/
+*.log
+
+# Local tooling and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
