@@ -120,7 +120,7 @@ The base chat path needs MongoDB, Redis, Firebase, and the configured LLM provid
 ### 2. Clone the private repository
 
 ```bash
-git clone <PRIVATE_GITHUB_REPOSITORY_URL>
+git clone https://github.com/tusharg007/Cortex.git
 cd cortex-ai
 ```
 
