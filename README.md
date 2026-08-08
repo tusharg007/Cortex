@@ -430,8 +430,8 @@ There is not yet an automated backend integration-test suite, and frontend lint 
 - Never place Firebase Admin, Razorpay secret, AWS secret, database, or provider credentials in frontend variables.
 - Public deployment requires HTTPS cookie, CORS, private-network, health-check, and secret-injection hardening; it is intentionally not claimed here.
 
-## Resume-ready summary
+## Engineering focus
 
-> Built a full-stack multi-agent AI workspace using React, Node.js microservices, LangGraph, Redis, MongoDB, and Qdrant; implemented intelligent routing across chat, web research, coding, document generation, vision, and PDF-RAG workflows, with Firebase authentication, S3 artifact delivery, rate/credit controls, persistent conversations, and Razorpay billing.
+CortexAI is designed as a practical reference implementation for agentic application engineering. It keeps orchestration, data persistence, authentication, billing, and file-generation concerns separate so that each can be inspected, evolved, and tested independently.
 
-This description represents functionality implemented and exercised in the local project. It does not imply public production traffic, uptime, users, or a completed cloud deployment.
+The project prioritizes traceable request routing, grounded document workflows, reusable generated artifacts, and local reproducibility over claims of production scale.
