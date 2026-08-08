@@ -1,51 +1,86 @@
 # CortexAI
 
-### A full-stack, multi-agent AI workspace for chat, research, code generation, document creation, and multimodal retrieval
+### A full-stack, multi-agent AI workspace for research, coding, document generation, vision, and retrieval-augmented conversations
 
-![CortexAI abstract layered graphic](frontend/src/assets/hero.png)
+<p>
+  <img alt="Status: locally operational" src="https://img.shields.io/badge/status-locally%20operational-22c55e">
+  <img alt="Architecture: microservices" src="https://img.shields.io/badge/architecture-microservices-6366f1">
+  <img alt="AI: LangGraph agents" src="https://img.shields.io/badge/AI-LangGraph%20agents-8b5cf6">
+  <img alt="Frontend: React 19" src="https://img.shields.io/badge/frontend-React%2019-06b6d4">
+  <img alt="Runtime: Node.js 22" src="https://img.shields.io/badge/runtime-Node.js%2022-339933">
+</p>
 
-CortexAI is a portfolio-scale AI engineering project built around a LangGraph supervisor that routes requests to specialized agents. A React workspace provides authenticated conversations, agent selection, file upload, Markdown responses, code artifacts, and billing controls. Behind it, an API gateway coordinates independently packaged Node.js services for authentication, chat persistence, agent execution, and payments.
+![CortexAI authenticated workspace](docs/screenshots/01-workspace.jpg)
 
-> **Project status:** The core application and deployment assets are implemented. The repository includes service-level Dockerfiles, a Redis Compose configuration, environment-based configuration, and production build scripts. The final cloud deployment, production environment wiring, and live URL are intentionally pending and planned as the next milestone. Until then, the complete system can be reproduced locally with the provider credentials described below.
+CortexAI is a locally operational AI product that combines a responsive React workspace with an API gateway, independently packaged Node.js services, a LangGraph supervisor, persistent conversations, Redis memory, RAG, multimodal input, generated artifacts, authentication, usage controls, and billing.
 
-## Why this project is relevant to AI engineering
+The application routes each request to a specialized agent automatically or lets the user select an agent explicitly. The result can be a Markdown answer, a web-grounded response, a multi-file code project, an image, a downloadable PDF or presentation, a vision analysis, or an answer grounded in an uploaded PDF.
 
-- **Agent orchestration:** a LangGraph state machine routes explicit or automatically classified requests to task-specific agents.
-- **Retrieval-augmented generation:** uploaded PDFs are parsed, chunked, embedded, indexed in Qdrant, and queried for grounded answers.
-- **Multimodal workflows:** the system accepts images for Gemini-based vision analysis and PDFs for document question answering.
-- **Tool and model routing:** Groq, Gemini, OpenRouter, Tavily, and Pollinations are used for different workload profiles.
-- **Conversation memory:** recent history is cached in Redis and backed by persisted MongoDB conversations.
-- **Generated artifacts:** code projects, PDFs, presentations, and images are returned through an artifact-aware UI; binary outputs use S3 and presigned links.
-- **Platform concerns:** Firebase authentication, gateway-level session validation, rate limits, credit accounting, and Razorpay payment flows are separated from agent logic.
+> **Project status:** The complete application is implemented and working end to end in the local environment. Firebase, MongoDB Atlas, Redis, Qdrant, AWS S3, Razorpay, and the configured AI/search providers are wired into the product. Public cloud hosting is intentionally outside the current milestone; no live production URL or production-traffic claim is made.
 
-## Implemented capabilities
+## Demo
 
-| Capability | Implementation |
+[Watch the 18-second CortexAI walkthrough](docs/demo/cortexai-walkthrough.mp4)
+
+The walkthrough and screenshots below were captured from the running application at `http://localhost:5173`.
+
+| Conversational AI with rich Markdown | Multi-file coding artifact |
 | --- | --- |
-| General assistant | Conversational responses with persisted history and Redis-backed memory |
-| Web research | Tavily search followed by an LLM response path |
-| Coding assistant | Intent-aware generation, review, explanation, debugging, and structured multi-file artifacts |
-| PDF generation | LLM-authored content rendered with PDFKit and stored in S3 |
-| Presentation generation | Structured slide content rendered to `.pptx` with PptxGenJS and stored in S3 |
-| Image generation | Prompt enhancement plus generated-image retrieval and S3 delivery |
-| Vision | Image upload and analysis using a multimodal Gemini model |
-| PDF RAG | PDF parsing, recursive chunking, Google embeddings, Qdrant similarity search, and grounded generation |
-| Authentication | Google sign-in through Firebase, Firebase Admin token verification, and Redis sessions |
-| Billing | Razorpay order and signature-verification flow with plan and credit updates |
-| Frontend workspace | Responsive chat UI, conversation sidebar, voice input, Markdown/code rendering, Monaco artifact viewer, and sandboxed HTML preview |
+| ![Markdown chat response](docs/screenshots/06-chat-markdown.jpg) | ![Coding agent with Monaco artifact viewer](docs/screenshots/04-code-artifact.jpg) |
+
+| Image generation and S3 delivery | Plans, credits, and Razorpay billing UI |
+| --- | --- |
+| ![Generated image result](docs/screenshots/02-image-generation.jpg) | ![Billing and credits drawer](docs/screenshots/03-billing-and-credits.jpg) |
+
+<details>
+<summary>Firebase authentication gate</summary>
+
+![Firebase Google login gate](docs/screenshots/01-workspace-login.jpg)
+
+</details>
+
+## What makes this an AI engineering project
+
+- **Agent orchestration:** a LangGraph state machine classifies each request and dispatches it to one of eight specialized execution paths.
+- **Retrieval-augmented generation:** uploaded PDFs are parsed, chunked, embedded, indexed in Qdrant, retrieved with similarity search, and used as grounded LLM context.
+- **Model and tool routing:** Groq, Gemini, OpenRouter, Tavily, Pollinations, Qdrant, and S3 are selected according to workload rather than hidden behind a single generic prompt.
+- **Multimodal input:** the upload pipeline accepts images for Gemini vision analysis and PDFs for document question answering.
+- **Artifact-aware generation:** the coding agent returns structured files that open in a Monaco editor with file tabs, copy controls, and a sandboxed HTML preview.
+- **Persistent product experience:** MongoDB stores conversations and messages while Redis provides sessions, recent model context, and rate-limit counters.
+- **Platform concerns:** Firebase authentication, service-to-service routing, credit deduction, per-agent rate limits, Razorpay verification, and presigned file delivery are separated from agent logic.
+
+## Implemented features
+
+| Feature | Implementation | Output |
+| --- | --- | --- |
+| Automatic routing | LangGraph supervisor plus an LLM router | Selected specialist agent |
+| General chat | Groq-backed assistant with Redis conversation memory | Markdown response |
+| Web research | Tavily retrieval followed by the chat synthesis path | Search-grounded response and images |
+| Coding assistant | Intent detection for generation, review, explanation, debugging, optimization, conversion, and documentation | Markdown or structured project files |
+| Code workspace | Monaco editor, file tabs, copy action, and sandboxed preview | Interactive code artifact |
+| PDF generation | LLM-authored content rendered through PDFKit and uploaded to S3 | Expiring download link |
+| Presentation generation | Structured slide generation through PptxGenJS and S3 | `.pptx` download link |
+| Image generation | Prompt enhancement, Pollinations generation, and S3 persistence | Inline image and download link |
+| Vision | Uploaded image encoded for Gemini multimodal analysis | Grounded Markdown analysis |
+| PDF RAG | PDF parsing, recursive chunks, Google embeddings, Qdrant top-k retrieval, grounded generation | Document-grounded answer |
+| Authentication | Firebase Google sign-in, Firebase Admin verification, Redis-backed session cookie | Authenticated workspace |
+| Conversations | MongoDB conversation/message persistence and recent-chat navigation | Restorable chat history |
+| Usage controls | Per-agent Redis rate limits and persistent credit deduction | Controlled provider usage |
+| Billing | Razorpay order creation, signature verification, and plan/credit updates | Starter and Pro upgrades |
+| Voice input | Browser Speech Recognition with `en-IN` transcription | Prompt text |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    UI["React + Vite workspace"] -->|"HTTP + session cookie"| GW["Express API gateway :8000"]
+    UI["React 19 + Vite workspace"] -->|"HTTP + session cookie"| GW["Express gateway :8000"]
 
     GW --> AUTH["Auth service :8001"]
     GW --> CHAT["Chat service :8002"]
     GW --> AGENT["Agent service :8003"]
     GW --> BILLING["Billing service :8004"]
 
-    AUTH --> MONGO[(MongoDB)]
+    AUTH --> MONGO[(MongoDB Atlas)]
     CHAT --> MONGO
     AGENT --> MONGO
     BILLING --> MONGO
@@ -58,77 +93,98 @@ flowchart LR
     GRAPH --> SPECIALISTS["Chat / Search / Code / PDF / PPT / Image / Vision / PDF RAG"]
     SPECIALISTS --> MODELS["Groq / Gemini / OpenRouter"]
     SPECIALISTS --> TOOLS["Tavily / Qdrant / S3 / Pollinations"]
-    BILLING --> RAZORPAY["Razorpay"]
     AUTH --> FIREBASE["Firebase Auth"]
+    BILLING --> RAZORPAY["Razorpay"]
 ```
 
-### Request flow
+### Request lifecycle
 
-1. The React client authenticates with Google through Firebase and sends the ID token to the auth service.
-2. The auth service verifies the token, creates or retrieves the user, and stores a session in Redis.
-3. The gateway validates the session and forwards the user identity to the appropriate internal service.
-4. The agent service invokes the LangGraph supervisor, which respects an explicitly selected agent or automatically routes the request.
-5. The selected agent calls its model/tool dependencies and returns text, images, or structured artifacts.
-6. Conversation messages are persisted in MongoDB and cached in Redis for subsequent context.
+1. The React client signs the user in through Firebase Google Authentication.
+2. The auth service verifies the Firebase ID token, persists the user, creates a Redis session, and returns an HTTP-only cookie.
+3. The gateway validates the session and forwards the trusted user ID to the appropriate internal service.
+4. The agent service stores the user message and invokes the LangGraph supervisor.
+5. The supervisor respects an explicit agent selection or classifies the prompt automatically.
+6. The chosen agent calls its model and tool dependencies, deducts credits, and returns text, images, or structured artifacts.
+7. The assistant result is persisted in MongoDB and added to Redis-backed conversation memory.
+
+### Agent routing
+
+| Route | Model/tool path |
+| --- | --- |
+| `auto` | Groq router -> selected specialist |
+| `chat` | Groq `llama-3.3-70b-versatile` + Redis memory |
+| `search` | Tavily -> Groq synthesis |
+| `coding` | OpenRouter `deepseek/deepseek-chat` -> structured artifact parser |
+| `pdf` | Groq -> PDFKit -> S3 |
+| `ppt` | Groq -> PptxGenJS -> S3 |
+| `image` | Groq prompt enhancement -> Pollinations -> S3 |
+| `vision` | Gemini 2.5 Flash with uploaded image content |
+| `pdf_rag` | PDF Parse -> Google embeddings -> Qdrant -> Groq |
 
 ## Technology stack
 
 | Layer | Technologies |
 | --- | --- |
-| Frontend | React 19, Vite, Redux Toolkit, Tailwind CSS, Framer Motion, Monaco Editor, React Markdown |
-| API and services | Node.js, Express 5, gateway proxying, Multer |
+| Frontend | React 19, Vite, Redux Toolkit, Tailwind CSS, Framer Motion |
+| AI workspace | React Markdown, syntax highlighting, Monaco Editor, sandboxed iframe preview |
+| API and services | Node.js 22, Express 5, HTTP proxying, Multer |
 | Agent system | LangGraph, LangChain, Groq, Gemini, OpenRouter |
-| Retrieval and tools | Qdrant, Google embeddings, Tavily, PDF Parse |
-| Data and cache | MongoDB/Mongoose, Redis/ioredis |
-| Generated files | PDFKit, PptxGenJS, AWS S3 presigned URLs |
+| Retrieval and tools | Qdrant, Google embeddings, Tavily, PDF Parse, Pollinations |
+| Data and cache | MongoDB Atlas, Mongoose, Redis, ioredis |
+| Generated artifacts | PDFKit, PptxGenJS, AWS S3 presigned URLs |
 | Identity and payments | Firebase Authentication, Firebase Admin, Razorpay |
-| Deployment assets | Dockerfiles for all five backend services and Docker Compose for Redis |
+| Packaging | Independent npm manifests/lockfiles and service-level Dockerfiles |
 
 ## Repository structure
 
 ```text
 cortex-ai/
-|-- frontend/                    # React/Vite client
+|-- frontend/
 |   |-- src/components/          # Chat, navigation, billing, and artifact UI
 |   |-- src/features/            # API adapters
 |   |-- src/redux/               # Client state
-|   `-- firebase.js              # Firebase web-client initialization
+|   |-- src/utils/               # Axios and language detection
+|   `-- firebase.js              # Firebase web client
 |-- backend/
 |   |-- gateway/                 # Public API gateway and session middleware
 |   |-- services/
 |   |   |-- auth/                # Firebase verification, users, Redis sessions
 |   |   |-- chat/                # Conversations and messages
-|   |   |-- agent/               # LangGraph and specialized AI agents
+|   |   |-- agent/               # LangGraph and eight specialized agent paths
 |   |   `-- billing/             # Razorpay and plan/credit updates
 |   |-- shared/redis/            # Shared Redis client
 |   `-- docker-compose.yml       # Local Redis service
+|-- docs/screenshots/            # Captures from the running product
+|-- docs/demo/                   # Short product walkthrough
 `-- README.md
 ```
 
-## Local reproduction
+## Reproduce the project locally
+
+These steps reproduce the complete system from a fresh clone. All secrets stay in ignored local environment files. Firebase Admin additionally requires one ignored service-account JSON file.
 
 ### 1. Prerequisites
 
-- Node.js 22.x (the project was verified with Node `22.21.0`)
-- npm 10 or newer
-- Docker Desktop with Docker Compose, or a separately installed Redis server
-- A MongoDB instance (local MongoDB or MongoDB Atlas)
-- Provider accounts/credentials for Firebase, Groq, Google AI, OpenRouter, Tavily, Qdrant, AWS S3, and Razorpay
+- Node.js `22.x` and npm `10+`
+- Docker Desktop with Docker Compose, or a local Redis installation
+- A MongoDB Atlas cluster or local MongoDB instance
+- A Firebase project with Google Authentication enabled
+- API credentials for the features you intend to exercise
 
-The base chat path needs MongoDB, Redis, Firebase, and the configured LLM provider. Search, PDF RAG, generated-file, and billing features additionally require their corresponding external services.
+For the full feature set, configure Groq, Google AI, OpenRouter, Tavily, Qdrant Cloud, AWS S3, and Razorpay Test Mode. The basic authenticated chat path needs Firebase, MongoDB, Redis, and Groq.
 
-### 2. Clone the private repository
+### 2. Clone the repository
 
 ```bash
-git clone https://github.com/tusharg007/Cortex.git
+git clone https://github.com/tusharg007/Cortex.git cortex-ai
 cd cortex-ai
 ```
 
-Because the repository is private, GitHub access must first be granted to the GitHub account performing the clone.
+This is a private repository, so the cloning GitHub account must be granted access first.
 
 ### 3. Install dependencies
 
-Each service has its own lockfile and is intentionally installed independently.
+Each service is independently packaged and has its own lockfile.
 
 ```bash
 cd backend
@@ -145,19 +201,21 @@ npm ci
 cd ..
 ```
 
-On Windows PowerShell, use `npm.cmd` in place of `npm` if script execution policy blocks `npm.ps1`.
+On Windows PowerShell, use `npm.cmd` if the script execution policy blocks `npm.ps1`.
 
-### 4. Configure environment files
+### 4. Create the environment files
 
-Create the following local files. They are deliberately ignored by Git and must never be committed.
+All of the following files are covered by the root `.gitignore`.
 
 #### `frontend/.env`
 
 ```dotenv
 VITE_FIREBASE_API_KEY=<firebase-web-api-key>
 VITE_SERVER_URL=http://localhost:8000
-VITE_RAZORPAY_KEY=<razorpay-public-key-id>
+VITE_RAZORPAY_KEY=<razorpay-test-key-id>
 ```
+
+The repository already contains the public Firebase identifiers for the configured CortexAI web app. If reproducing against a different Firebase project, replace the public `authDomain`, `projectId`, `storageBucket`, `messagingSenderId`, and `appId` values in `frontend/firebase.js` with the web configuration supplied by that Firebase project.
 
 #### `backend/gateway/.env`
 
@@ -174,7 +232,7 @@ BILLING_SERVICE=http://localhost:8004
 
 ```dotenv
 PORT=8001
-MONGODB_URL=mongodb://127.0.0.1:27017/cortex_auth
+MONGODB_URL=<mongodb-connection-string>
 FRONTEND_URL=http://localhost:5173
 REDIS_URL=redis://127.0.0.1:6379
 ```
@@ -183,14 +241,14 @@ REDIS_URL=redis://127.0.0.1:6379
 
 ```dotenv
 PORT=8002
-MONGODB_URL=mongodb://127.0.0.1:27017/cortex_chat
+MONGODB_URL=<mongodb-connection-string>
 ```
 
 #### `backend/services/agent/.env`
 
 ```dotenv
 PORT=8003
-MONGODB_URL=mongodb://127.0.0.1:27017/cortex_agent
+MONGODB_URL=<mongodb-connection-string>
 REDIS_URL=redis://127.0.0.1:6379
 
 CHAT_SERVICE=http://localhost:8002
@@ -208,49 +266,57 @@ QDRANT_API_KEY=<qdrant-api-key>
 AWS_ACCESS_KEY_ID=<aws-access-key-id>
 AWS_SECRET_ACCESS_KEY=<aws-secret-access-key>
 AWS_REGION=<aws-region>
-AWS_BUCKET_NAME=<s3-bucket-name>
+AWS_BUCKET_NAME=<private-s3-bucket-name>
 ```
 
 #### `backend/services/billing/.env`
 
 ```dotenv
 PORT=8004
-MONGODB_URL=mongodb://127.0.0.1:27017/cortex_billing
+MONGODB_URL=<mongodb-connection-string>
 AUTH_SERVICE=http://localhost:8001
-RAZORPAY_KEY_ID=<razorpay-key-id>
-RAZORPAY_KEY_SECRET=<razorpay-key-secret>
+RAZORPAY_KEY_ID=<razorpay-test-key-id>
+RAZORPAY_KEY_SECRET=<razorpay-test-key-secret>
 ```
 
-`REDIS_URL` is consumed by the shared Redis client. Defining it for every process that imports that client keeps local and deployed configuration explicit, even where an older local file may not yet contain the key.
+The services may share one Atlas cluster. They can also use separate database names when isolation is preferred.
 
-### 5. Configure Firebase authentication
+### 5. Configure Firebase Admin
 
-1. Create a Firebase project and web app.
-2. Enable **Google** in Firebase Authentication providers.
-3. Generate a Firebase Admin service-account key.
-4. Save the downloaded JSON locally as:
+1. Open Firebase Console -> Project settings -> Service accounts.
+2. Generate a new private key.
+3. Save the downloaded file locally as:
 
    ```text
    backend/services/auth/serviceAccount.json
    ```
 
-5. Add `http://localhost` to the authorized domains in Firebase Authentication.
+4. Enable the Google provider under Authentication -> Sign-in method.
+5. Ensure `localhost` is present under Authentication -> Authorized domains.
 
-The service-account file is ignored by Git. Never reuse a key that has previously been committed or shared. The current frontend module reads the API key from `frontend/.env`; if the Firebase project requires the remaining web-app fields (`authDomain`, `projectId`, `appId`, and related values), complete the placeholders in `frontend/firebase.js` with that project's public web configuration before starting the client.
+`serviceAccount.json` is ignored by Git. Never commit, upload, or share it.
 
-### 6. Start infrastructure
+### 6. Configure the feature providers
 
-Start Redis from the repository root:
+- **MongoDB Atlas:** allow the development machine's IP and copy the driver connection string into each required `MONGODB_URL`.
+- **Qdrant Cloud:** create a cluster and use its HTTPS URL/API key. The PDF-RAG path creates a temporary collection per document and removes it after answering.
+- **AWS S3:** use a private bucket and an IAM identity limited to the required object operations. Generated files are delivered through expiring presigned URLs.
+- **Razorpay:** use Test Mode credentials while reproducing the billing flow; do not use a live key for local testing.
+- **AI/search providers:** create provider keys and check each account's current model access and quota.
+
+### 7. Start Redis
+
+From the repository root:
 
 ```bash
 docker compose -f backend/docker-compose.yml up -d
 ```
 
-Also ensure the MongoDB connection strings resolve and that the configured Qdrant collection service and S3 bucket are reachable.
+If Redis is installed directly, start it on `127.0.0.1:6379` instead.
 
-### 7. Start backend services
+### 8. Start the backend
 
-Open five terminals from the repository root.
+Open five terminals from the repository root and start services in this order:
 
 ```bash
 # Terminal 1 - authentication
@@ -265,7 +331,7 @@ npm start
 ```
 
 ```bash
-# Terminal 3 - AI agents
+# Terminal 3 - AI orchestration
 cd backend/services/agent
 npm start
 ```
@@ -277,40 +343,56 @@ npm start
 ```
 
 ```bash
-# Terminal 5 - public API gateway
+# Terminal 5 - public gateway
 cd backend/gateway
 npm start
 ```
 
-Expected local ports are `8000` through `8004`. A gateway health request should return a JSON response:
+| Process | Port |
+| --- | ---: |
+| Gateway | `8000` |
+| Auth | `8001` |
+| Chat | `8002` |
+| Agent | `8003` |
+| Billing | `8004` |
+| Redis | `6379` |
+
+Confirm the gateway is healthy:
 
 ```bash
 curl http://localhost:8000/
 ```
 
-### 8. Start the frontend
+Expected response:
+
+```json
+{"service":"gateway","status":"ok"}
+```
+
+### 9. Start the frontend
 
 ```bash
 cd frontend
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173), sign in with an authorized Google account, and create a conversation.
+Open [http://localhost:5173](http://localhost:5173), continue with Google, and create a conversation.
 
-### 9. Optional local checks
+### 10. Verify every agent path
 
-```bash
-# Production frontend build
-cd frontend
-npm run build
-
-# Backend JavaScript syntax check (PowerShell, from the repository root)
-$files = rg --files backend -g '*.js' -g '!**/node_modules/**'
-foreach ($file in $files) { node --check $file }
-
-# Validate the Redis Compose definition
-docker compose -f backend/docker-compose.yml config
-```
+| Path | Reproduction action |
+| --- | --- |
+| Chat | Select **Chat** and ask `Explain retrieval-augmented generation in five bullets.` |
+| Automatic routing | Select **Auto** and ask a clearly coding- or search-oriented question. |
+| Coding | Select **Coding** and ask `Build a responsive analytics dashboard.` Open its file tabs and Preview mode. |
+| Search | Select **Search** and ask a current-information question. |
+| Image | Select **Image** and request an illustration; verify the inline image and download link. |
+| PDF | Select **PDF**, request a document, and open its signed download URL. |
+| PPT | Select **PPT**, request a presentation, and download the generated `.pptx`. |
+| Vision | Attach a JPG/PNG, ask a question about it, and submit through any agent selection; the router detects the image. |
+| PDF RAG | Attach a PDF and ask a question answered by that document; the router detects the PDF. |
+| Persistence | Reload the page and reopen the conversation from **Recents**. |
+| Billing | Open the credits icon and inspect the Starter/Pro plans using Razorpay Test Mode. |
 
 ## API surface
 
@@ -318,55 +400,38 @@ All browser-facing requests enter through the gateway at `http://localhost:8000`
 
 | Route group | Purpose |
 | --- | --- |
-| `/api/auth/*` | Login and logout through the auth service |
-| `/api/me` | Read the Redis-backed authenticated user session |
-| `/api/chat/*` | Create, list, update, and read conversations/messages |
-| `/api/agent/chat` | Submit prompts, selected agent type, and optional PDF/image files |
+| `/api/auth/*` | Firebase login and session logout |
+| `/api/me` | Read the authenticated Redis session |
+| `/api/chat/*` | Create, list, rename, and restore conversations/messages |
+| `/api/agent/chat` | Submit prompts, agent selection, and optional PDF/image files |
 | `/api/billing/*` | Create and verify Razorpay orders |
 
-## Verification snapshot
+## Local verification
 
-Validated locally on July 15, 2026:
+The repository was inspected and the application was exercised locally on August 8, 2026:
 
-- Frontend production build: **passed** (`vite build`, 3,137 modules transformed)
-- Backend syntax validation: **passed** (52 JavaScript files checked with `node --check`)
-- Docker Compose configuration: **passed** for the Redis service
-- Frontend lint: **not yet clean** (existing unused-import, hook-dependency, and nested-component findings)
-- End-to-end provider integration: requires valid private credentials and was not claimed as part of this repository-only verification
+- Authenticated frontend workspace: **working**
+- Conversation creation and persistence: **working**
+- Markdown chat response: **working**
+- Coding-agent structured artifact and Monaco editor: **working**
+- Image generation and S3-backed delivery: **working**
+- Billing/credit interface: **working**
+- Frontend production build: **passed**
+- Backend JavaScript syntax validation: **passed** for 52 source files
 
-There is currently no automated backend test suite. This repository should be evaluated as a substantial, locally runnable engineering prototype, not as a claim of a production-operated SaaS.
+There is not yet an automated backend integration-test suite, and frontend lint contains existing findings. These are quality-improvement items rather than unimplemented product features.
 
-## Deployment readiness and remaining milestone
+## Security and repository hygiene
 
-The repository already contains the core inputs needed to package the backend services:
+- All `.env` files, private keys, build output, uploads, and `serviceAccount.json` are excluded from version control.
+- Use development/test credentials for local reproduction and rotate any credential that has ever been shared or committed.
+- Keep the S3 bucket private and deliver artifacts only through presigned URLs.
+- Treat ports `8001` through `8004` as internal service endpoints outside local development.
+- Never place Firebase Admin, Razorpay secret, AWS secret, database, or provider credentials in frontend variables.
+- Public deployment requires HTTPS cookie, CORS, private-network, health-check, and secret-injection hardening; it is intentionally not claimed here.
 
-- independent service manifests and lockfiles;
-- Dockerfiles for the gateway, auth, chat, agent, and billing services;
-- a Redis Compose definition;
-- environment-based provider and service configuration;
-- a Vite production build for the frontend;
-- root secret-exclusion rules for GitHub publication.
+## Resume-ready summary
 
-The remaining deployment milestone is to provision the managed services, inject production secrets, publish images/static assets, connect the public domains, update the gateway CORS and cookie policy for HTTPS, add production health checks, and run an end-to-end smoke test. A live URL will be added only after those checks pass.
+> Built a full-stack multi-agent AI workspace using React, Node.js microservices, LangGraph, Redis, MongoDB, and Qdrant; implemented intelligent routing across chat, web research, coding, document generation, vision, and PDF-RAG workflows, with Firebase authentication, S3 artifact delivery, rate/credit controls, persistent conversations, and Razorpay billing.
 
-## Security notes
-
-- `.env` files and `backend/services/auth/serviceAccount.json` are intentionally excluded from version control.
-- Rotate any credential that has ever been pasted into a terminal, shared, or committed to another repository.
-- Use separate development and production Firebase, Razorpay, AWS, MongoDB, and Qdrant credentials.
-- Treat internal service routes as private network endpoints in production.
-- The current local cookie and CORS settings are development-oriented and must be hardened for the final HTTPS deployment.
-
-## Current limitations
-
-- Final cloud hosting and a public live URL are pending.
-- The provided Compose file currently starts Redis only; application services are packaged with individual Dockerfiles.
-- Firebase web configuration may require completing the remaining public app fields for a newly created Firebase project.
-- Frontend lint findings and automated integration tests remain pre-deployment quality work.
-- External AI, search, payment, vector-database, and object-storage behavior depends on the configured third-party services and their quotas.
-
-## Resume-safe project summary
-
-> Built a full-stack multi-agent AI workspace using React, Node.js microservices, LangGraph, Redis, MongoDB, and Qdrant; implemented task routing across chat, web search, coding, document generation, vision, and PDF-RAG workflows, with Firebase authentication, S3 artifact delivery, rate/credit controls, and Razorpay billing integration.
-
-This summary describes functionality present in the repository. It does not imply public production traffic, uptime, user counts, or a completed live deployment.
+This description represents functionality implemented and exercised in the local project. It does not imply public production traffic, uptime, users, or a completed cloud deployment.
