@@ -180,7 +180,7 @@ git clone https://github.com/tusharg007/Cortex.git cortex-ai
 cd cortex-ai
 ```
 
-This is a private repository, so the cloning GitHub account must be granted access first.
+This is a public repository. Clone it directly with the command below.
 
 ### 3. Install dependencies
 
