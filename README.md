@@ -10,6 +10,10 @@
   <img alt="Runtime: Node.js 22" src="https://img.shields.io/badge/runtime-Node.js%2022-339933">
 </p>
 
+[![CortexAI demo: chat, chart reading, web search, code, image, slides and PDF questions](docs/demo/cortexai-preview.webp)](https://github.com/tusharg007/Cortex/releases/download/demo-video/CortexAI-demo.mp4)
+
+**[Download the full 3:30 demo with sound](https://github.com/tusharg007/Cortex/releases/download/demo-video/CortexAI-demo.mp4)** (MP4, 95 MB)
+
 ![CortexAI authenticated workspace](docs/screenshots/01-workspace.jpg)
 
 CortexAI is a locally operational AI product that combines a responsive React workspace with an API gateway, independently packaged Node.js services, a LangGraph supervisor, persistent conversations, Redis memory, RAG, multimodal input, generated artifacts, authentication, usage controls, and billing.
@@ -19,6 +23,8 @@ The application routes each request to a specialized agent automatically or lets
 > **Project status:** The complete application is implemented and working end to end in the local environment. Firebase, MongoDB Atlas, Redis, Qdrant, AWS S3, Razorpay, and the configured AI/search providers are wired into the product. Public cloud hosting is intentionally outside the current milestone; no live production URL or production-traffic claim is made.
 
 ## Demo
+
+[Full 3:30 demo video](https://github.com/tusharg007/Cortex/releases/download/demo-video/CortexAI-demo.mp4): one conversation from first question to finished files, then questions answered from an uploaded PDF with RAG. It is a real run with a demo account. Typing and waiting are sped up, and the PDF questions were filmed with a local vector store in place of Qdrant.
 
 [Watch the 18-second CortexAI walkthrough](docs/demo/cortexai-walkthrough.mp4)
 
